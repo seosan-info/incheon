@@ -63,7 +63,7 @@ blocks = [('병의원·약국', 'hospital', names(CLINIC) + names(by['hospital']
           ('내주변할인', 'deal', names((DATA.get('deals') or {}).get('brands') or []))]
 
 parts = ['<h2>대표 이름 전체 색인</h2>',
-         '<p class="note">인천광역시 사이트에 실제로 들어 있는 이름을 주제별로 모두 적었습니다. 제목을 누르면 그 목록으로 이동합니다.</p>']
+         '<p class="note">경산시 사이트에 실제로 들어 있는 이름을 주제별로 모두 적었습니다. 제목을 누르면 그 목록으로 이동합니다.</p>']
 tot = 0
 for label, page, ns in blocks:
     seen = []
