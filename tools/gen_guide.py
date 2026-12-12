@@ -305,6 +305,14 @@ def load_routes_json(repo: Path):
     return {"updated": d.get("updated"), "source": d.get("source"), "routes": [r for r in rs if isinstance(r, dict)]}
 
 
+def route_suffix(no) -> str:
+    """노선명 뒤에 붙일 접미사 — 번호로 끝나는 노선만 '번', 이름 노선(동인천행·영흥도)은 붙이지 않는다.
+
+    라이브 버스 탭의 routeSuffix()와 같은 규칙이다(2026-12-12).
+    """
+    return "번" if re.search(r"[0-9A-Za-z]$", str(no or "")) else ""
+
+
 def routes_json_sections(rj) -> list:
     if not rj or not rj.get("routes"):
         return []
@@ -328,7 +336,7 @@ def routes_json_sections(rj) -> list:
     det = ['<h3>노선별 정류장 순서</h3>']
     for r in rs:
         cs = [c for c in (r.get("cs") or []) if isinstance(c, dict)]
-        det.append(f'<p class="nm" style="margin-top:12px">{esc(r.get("no"))}번 <span class="meta">{esc(r.get("type") or "")}</span></p>')
+        det.append(f'<p class="nm" style="margin-top:12px">{esc(r.get("no"))}{route_suffix(r.get("no"))} <span class="meta">{esc(r.get("type") or "")}</span></p>')
         for c in cs:
             stops = [st[0] for st in (c.get("stops") or []) if isinstance(st, list) and st]
             if not stops:
@@ -1750,14 +1758,39 @@ def _routes_sections(bus):
     return secs
 
 
+def bus_intro_kinds(secs) -> list:
+    """실제로 만든 표(섹션)에서 소개문에 쓸 항목만 골라낸다.
+
+    인천처럼 시내버스 표 하나뿐인 사이트가 '시외버스·첫차·막차·요금'을 안내해
+    실제 내용과 어긋나던 문제를 막는다(2026-12-12).
+    """
+    titles = [t for t, _n, _h in secs]
+    has_city = any("시내" in t for t in titles) or any(
+        t in ("노선별 정류장", "주요 정류장·거점", "정류장 거점") for t in titles) or any(
+        t.endswith("시내버스 노선") for t in titles)
+    has_inter = any(("시외" in t or "고속" in t or "서울 방면" in t) for t in titles)
+    has_fare = any("요금" in t for t in titles)
+    kinds = []
+    if has_city:
+        kinds.append("시내버스 노선과 노선별 정류장")
+    if has_inter:
+        kinds.append("시외·고속버스 행선지별 출발 시각과 요금")
+    elif has_fare:
+        kinds.append("버스 요금")
+    if not kinds:
+        kinds.append("버스 노선 정보")
+    return kinds
+
+
 def build_bus_page(site: Site, tabs: list):
     path = "guide/bus/"
     secs = _routes_sections(site.bus) + routes_json_sections(site.routes_json)
-    title = f"{site.label} 버스 시간표 — 시내버스 실시간 도착·첫차 막차·시외버스 요금 | {site.label} 생활정보"
-    desc = (f"{site.label} 시내버스 시간표와 실시간 도착, 첫차·막차, 시외·고속버스 행선지별 출발 시각과 요금을 정리했습니다. "
-            f"버스 탈 때 바로 찾아볼 수 있게 표로 옮겼습니다.")
-    h1 = f"{site.label} 버스노선표 — 시내버스·시외버스 시간표"
-    lead = f"{site.label}에서 타는 시내버스 노선과 정류장, 시외·고속버스 시간표입니다. 노선·경유지·첫차·막차·요금을 표로 정리했습니다."
+    kinds = bus_intro_kinds(secs)
+    kinds_txt = " · ".join(kinds)
+    title = f"{site.label} 버스 시간표 — {kinds_txt} | {site.label} 생활정보"
+    desc = f"{site.label} {kinds_txt}을 표로 정리했습니다. 버스 탈 때 바로 찾아볼 수 있게 옮겼습니다."
+    h1 = f"{site.label} 버스노선표 — {kinds_txt}"
+    lead = f"{site.label}에서 타는 {kinds_txt}입니다. 표에서 노선번호와 정류장 이름을 한 번에 찾아볼 수 있습니다."
     body = []
     for t, note, html in secs:
         body.append(f"<h2>{esc(t)}</h2>")
