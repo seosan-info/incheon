@@ -2592,8 +2592,8 @@ const bandOf = t => { const h = parseInt(String(t).slice(0, 2), 10); return h < 
 const ROUTE_SET = new Set(ROUTE_NOS);
 /* 노선번호 원문 유지 — 103-1·111B·10A(강화)를 1031·111·10으로 뭉개지 않는다 */
 const routeKey = no => String(no || '').replace(/\*/g, '').trim();
-/* 노선명(동인천행·영흥도 등) 뒤에는 '번'을 붙이지 않는다 */
-const routeSuffix = no => /[가-힣]/.test(String(no || '')) ? '' : '번';
+/* 노선명(동인천행·영흥도 등) 뒤에는 '번'을 붙이지 않는다 — 번호로 끝날 때만 붙인다 */
+const routeSuffix = no => /[0-9A-Za-z]$/.test(String(no || '')) ? '번' : '';
 /* 카카오맵 버스: 인천 시내버스 실시간 위치(노선별 도착·차량 위치) */
 const kakaoBusUrl = no => 'https://map.kakao.com/?map_type=TYPE_MAP&mode=bus&urlLevel=10&q=' + encodeURIComponent('인천 ' + no + routeSuffix(no) + '버스');
 function liveBtn(no, cls){
