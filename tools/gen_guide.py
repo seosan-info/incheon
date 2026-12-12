@@ -200,7 +200,9 @@ def _extract_array(src: str, varname: str):
 def load_data(repo: Path) -> dict:
     src = (repo / "index.html").read_text(encoding="utf-8")
     data = _extract_object(src)
-    # 병의원 데이터가 별도 파일로 분리된 사이트(iksan, jeongeup 등) 병합
+    # 목록 데이터가 별도 파일로 분리된 사이트 병합
+    #   · 병의원(iksan·jeongeup·suwon data-clinic.js)
+    #   · 마트·편의(incheon data-mart.js, 2026-12-12 분리) — g 가 있는 항목이면 종류를 가리지 않고 합친다.
     for m in re.finditer(r'<script src="([^"]*data-[^"]+\.js)"', src):
         f = repo / m.group(1)
         if not f.is_file():
@@ -210,10 +212,13 @@ def load_data(repo: Path) -> dict:
             arr = _extract_array(js, f"window.{vm.group(1)}")
             if not arr:
                 continue
-            have = {(p.get("n"), p.get("addr")) for p in data.get("places", [])}
+            have = {(p.get("n"), p.get("addr")) for p in data.get("places", []) if isinstance(p, dict)}
             for p in arr:
-                if p.get("g") in ("clinic", "pharm") and (p.get("n"), p.get("addr")) not in have:
+                if not isinstance(p, dict) or not p.get("g"):
+                    continue
+                if (p.get("n"), p.get("addr")) not in have:
                     data.setdefault("places", []).append(p)
+                    have.add((p.get("n"), p.get("addr")))
     return data
 
 
@@ -1690,7 +1695,11 @@ def _routes_sections(bus):
         secs.append(("여객선 터미널", "", html))
 
     # D) 군산 (city / term / info)
-    gc = [x for x in (bus.get("city") or []) if isinstance(x, dict)]
+    #    · city 항목이 군산 구조(from·via·to·head)를 갖춘 것만 표로 만든다.
+    #      다른 지역은 city 에 {no, dest, first, last, times} 만 넣어 두는데, 그걸 그대로 쓰면
+    #      값이 전부 '-' 인 빈 표가 하나 더 생긴다(2026-12-12 인천·제주에서 확인).
+    gc = [x for x in (bus.get("city") or [])
+          if isinstance(x, dict) and any(x.get(k) for k in ("from", "via", "to", "head"))]
     if gc:
         secs.append(("시내버스 노선", "", _table(
             ["노선", "기점", "경유", "종점", "배차"],
