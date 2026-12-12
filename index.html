@@ -2376,7 +2376,9 @@ function blockItems(key, tier, q){
   if (key === '1h' || key === '2h' || key === '3h'){
     return KIDS.filter(k => k.band === key && inSub(k, tier, state.sub) && kidTypeOk(k) && matchQ(k));
   }
-  return PLACES.filter(p => p.g === key && inSub(p, tier, state.sub) && matchQ(p));
+  /* park_play·park_kids는 DATA.parks에만 있어 PLACES에서 빠진다 → 따로 합쳐서 고른다 */
+  const pool = (key === 'park_play' || key === 'park_kids') ? PARKS : PLACES;
+  return pool.filter(p => p.g === key && inSub(p, tier, state.sub) && matchQ(p));
 }
 
 function renderPlaces(){
