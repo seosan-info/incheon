@@ -134,7 +134,7 @@ def main():
             parts.append(sec("아이 나들이", b['kids'], lambda k: G.place_li(k)))
         if b['events']:
             parts.append('<h2>축제·공연</h2><ul class="plist">' + "".join(
-                f'<li><b>{G.esc(e.get("name"))}</b> <span>{G.esc(e.get("period") or "")}</span></li>'
+                f'<li><b>{G.esc_t(e.get("name"))}</b> <span>{G.esc_t(e.get("period") or "")}</span></li>'
                 for e in b['events'][:60]) + '</ul>')
         ldg = [G.breadcrumb_ld(site, [(f"{site.label} 생활정보", site.base), ("생활정보 가이드", site.base + "guide/"),
                                        ("구·군별 보기", site.base + "guide/gu/"), (g, site.base + path)]),

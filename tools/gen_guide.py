@@ -29,6 +29,15 @@ def esc(s) -> str:
     return html.escape("" if s is None else str(s), quote=True)
 
 
+def esc_t(s) -> str:
+    """자료에 이미 들어 있는 &lt;·&amp; 같은 엔티티를 한 번 풀어 다시 이스케이프한다.
+
+    축제·공연 이름·설명은 원본(onpublic)에서 &lt;연극&gt; 꼴 엔티티로 들어와 있어
+    그대로 esc() 하면 &amp;lt; 로 이중 이스케이프된다 (2026-12-14).
+    """
+    return esc(html.unescape("" if s is None else str(s)))
+
+
 def fmt(n) -> str:
     try:
         return f"{int(n):,}"
@@ -313,6 +322,15 @@ def route_suffix(no) -> str:
     return "번" if re.search(r"[0-9A-Za-z]$", str(no or "")) else ""
 
 
+def bus_times(first, last) -> tuple:
+    """첫차·막차 표기 — 자정을 넘는 막차는 '00:20(익일)'처럼 적는다."""
+    f = ("" if first is None else str(first)).strip()
+    l = ("" if last is None else str(last)).strip()
+    if f and l and l < f:
+        l += "(익일)"
+    return (f or "-", l or "-")
+
+
 def routes_json_sections(rj) -> list:
     if not rj or not rj.get("routes"):
         return []
@@ -320,18 +338,27 @@ def routes_json_sections(rj) -> list:
     rows = []
     for r in rs:
         cs = [c for c in (r.get("cs") or []) if isinstance(c, dict)]
-        f0 = cs[0].get("f") if cs else r.get("from")
-        t0 = cs[0].get("t") if cs else r.get("to")
         nst = sum(len(c.get("stops") or []) for c in cs)
-        rows.append([r.get("no"), r.get("type"), r.get("first") if r.get("first") else f0,
-                     r.get("last") if r.get("last") else t0, nst])
+        rows.append([r.get("no"), r.get("type"), r.get("first"), r.get("last"), nst])
     note = "노선 " + fmt(len(rs)) + "개와 정류장 " + fmt(sum(x[4] for x in rows)) + "곳입니다."
     if rj.get("updated"):
         note += f" 자료 기준 {rj['updated']}."
     if rj.get("source"):
         note += f" 출처: {rj['source']}."
-    head = ["노선", "종류", "기점", "종점", "정류장"]
-    html = _table(head, rows)
+    note += " 첫차·막차는 기점 출발 시각 기준이고, (익일)은 자정을 넘겨 운행하는 막차입니다."
+    # 시각 칸은 한 줄로 — '04:2 0'처럼 끊기지 않게 nw로 감싼다.
+    head = ["노선", "종류", "첫차", "막차", "정류장"]
+    cells = []
+    for no, tp, first, last, nst in rows:
+        f_t, l_t = bus_times(first, last)
+        cells.append([
+            f'<span class="nw">{esc(no) if no not in (None, "") else "-"}</span>',
+            esc(tp) if tp not in (None, "") else "-",
+            f'<span class="nw">{esc(f_t)}</span>',
+            f'<span class="nw">{esc(l_t)}</span>',
+            f'<span class="nw">{fmt(nst)}</span>',
+        ])
+    html = _table_cells(head, cells)
     # 노선별 정류장 순서
     det = ['<h3>노선별 정류장 순서</h3>']
     for r in rs:
@@ -570,6 +597,7 @@ th,td{padding:7px 9px;border-bottom:1px solid var(--line2);text-align:left;verti
 th{background:#fafbf8;font-size:12px;color:var(--ink2)}
 td.w{white-space:normal;min-width:120px}
 td.cell{white-space:normal;overflow-wrap:anywhere}
+.nw{white-space:nowrap}
 .sum{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
 .sum li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px}
 .sum b{color:var(--gold)}
@@ -848,7 +876,9 @@ def build_guide_home(site: Site, tabs: list):
     body.append(f'<li>병의원·약국 <b>{fmt(site.tabs["hospital"])}곳</b> · 마트·편의 <b>{fmt(site.tabs["mart"])}곳</b> · 운동·체육 <b>{fmt(site.tabs["sports"])}곳</b> · 놀이터·키즈 <b>{fmt(site.tabs["kids"])}곳</b></li>')
     body.append(f'<li>아이 나들이 <b>{fmt(site.tabs["trip"])}곳</b> (차로 3시간 안) · 축제·공연·전시 <b>{fmt(site.tabs["event"])}건</b> · 할인 브랜드 <b>{fmt(site.tabs["deal"])}개</b></li>')
     body.append("</ul>")
-    body.append(f'<p class="note">사이트에 수록된 장소·행사 <b>{fmt(total)}곳</b>을 주제별로 나눠 정리했습니다. 목록을 누르면 이름·주소·전화·영업시간까지 한 번에 볼 수 있습니다.</p>')
+    body.append(f'<p class="note">사이트에 수록된 장소 <b>{fmt(total)}곳</b>'
+                + (f'과 축제·공연·전시 <b>{fmt(site.tabs["event"])}건</b>' if site.tabs.get("event") else '')
+                + '을 주제별로 나눠 정리했습니다. 목록을 누르면 이름·주소·전화·영업시간까지 한 번에 볼 수 있습니다.</p>')
     body.append("<h2>주제별 목록</h2>")
     for k in tabs:
         cnt = site.tabs[k]
@@ -1172,25 +1202,25 @@ def build_event_page(site: Site, tabs: list):
 
 
 def event_li(e: dict) -> str:
-    out = [f'<li>\n<p class="nm">{esc(e.get("name",""))}</p>']
+    out = [f'<li>\n<p class="nm">{esc_t(e.get("name",""))}</p>']
     bits = [x for x in (e.get("tlabel"), e.get("region"), e.get("venue")) if x]
     if bits:
-        out.append(f'<p class="meta">{esc(" · ".join(bits))}</p>')
+        out.append(f'<p class="meta">{esc_t(" · ".join(bits))}</p>')
     if e.get("period"):
-        out.append(f'<p class="hours">📅 {esc(e["period"])}</p>')
+        out.append(f'<p class="hours">📅 {esc_t(e["period"])}</p>')
     if e.get("time"):
-        out.append(f'<p class="hours">🕒 {esc(e["time"])}</p>')
+        out.append(f'<p class="hours">🕒 {esc_t(e["time"])}</p>')
     if e.get("address"):
-        out.append(f'<p class="addr">{esc(e["address"])}</p>')
+        out.append(f'<p class="addr">{esc_t(e["address"])}</p>')
     if e.get("fee"):
-        out.append(f'<p class="fee">💳 {esc(e["fee"])}</p>')
+        out.append(f'<p class="fee">💳 {esc_t(e["fee"])}</p>')
     if e.get("age"):
-        out.append(f'<p class="age">👥 {esc(e["age"])}</p>')
+        out.append(f'<p class="age">👥 {esc_t(e["age"])}</p>')
     if e.get("desc"):
-        out.append(f'<p class="desc">{esc(e["desc"])}</p>')
+        out.append(f'<p class="desc">{esc_t(e["desc"])}</p>')
     links = []
     if e.get("link"):
-        links.append(f'<a href="{esc(e["link"])}" target="_blank" rel="nofollow noopener">공식 안내·예매</a>')
+        links.append(f'<a href="{esc_t(e["link"])}" target="_blank" rel="nofollow noopener">공식 안내·예매</a>')
     if isinstance(e.get("lat"), (int, float)) and isinstance(e.get("lng"), (int, float)):
         links.append(f'<a href="https://map.naver.com/p/search/{quote(str(e.get("venue") or e.get("region") or ""))}" target="_blank" rel="nofollow noopener">네이버지도</a>')
     if links:
@@ -1576,6 +1606,16 @@ def build_dong_page(site: Site, nm: str):
 
 
 # ── 버스 페이지
+def _table_cells(headers, rows, cls=""):
+    """셀 HTML을 미리 만들어 넘기는 표 — 시각 칸에 <span class=\"nw\"> 같은 표시를 넣을 때 쓴다."""
+    out = ['<div class="scrollwrap"><table>']
+    out.append("<thead><tr>" + "".join(f"<th>{esc(h)}</th>" for h in headers) + "</tr></thead><tbody>")
+    for r in rows:
+        out.append("<tr>" + "".join(f"<td>{v}</td>" for v in r) + "</tr>")
+    out.append("</tbody></table></div>")
+    return "\n".join(out)
+
+
 def _table(headers, rows, cls=""):
     out = ['<div class="scrollwrap"><table>']
     out.append("<thead><tr>" + "".join(f"<th>{esc(h)}</th>" for h in headers) + "</tr></thead><tbody>")
