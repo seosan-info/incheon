@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>인천광역시 생활정보 | 야간병원·약국 5,457곳 · 시내버스 363노선 · 축제·할인 한 장에</title>
-<meta name="description" content="인천 11개 구·군 병의원·약국 5,457곳(약국 1,410), 마트·편의·전통시장 5,415곳, 운동·체육 3,366곳, 놀이터·키즈 1,199곳, 인천광역시청에서 차로 1~3시간 아이 나들이 1,114곳(1시간 639·1~2시간 187·2~3시간 288), 12월~2월 축제·공연 232건, 12월 할인 브랜드 65개(인천 2,984개 지점), 인천 시내버스 363개 노선 시간표·실시간 도착과 인천 1·2호선·공항철도 안내까지 한 페이지에.">
+<meta name="description" content="인천 11개 구·군 병의원·약국 5,457곳(약국 1,410), 마트·편의·전통시장 5,415곳, 운동·체육 3,366곳, 놀이터·키즈 1,199곳, 인천광역시청에서 차로 1~2시간 아이 나들이 828곳(1시간 637·1~2시간 191), 12월~2월 축제·공연 232건, 12월 할인 브랜드 65개(인천 2,984개 지점), 인천 시내버스 363개 노선 시간표·실시간 도착과 인천 1·2호선·공항철도 안내까지 한 페이지에.">
 <meta name="keywords" content="인천, 인천 가볼만한곳, 송도센트럴파크, 월미도, 차이나타운, 을왕리, 강화도, 소래포구, 인천 야간병원, 인천 소아과, 인천 시내버스, 인천 버스 시간표, 인천 축제, 인천 키즈카페, 인천 약국, 아이랑 갈만한곳, 인천공항철도">
 <meta name="theme-color" content="#f5f6f2">
 <meta property="og:type" content="website">
@@ -1914,7 +1914,7 @@ const TIERS = [
   { id:'park',    label:'🛝 놀이터·키즈',  sm:'🛝 놀이터·키즈', icon:'park', cat:'park',
     subs:[['근린공원·놀이터','근린공원·놀이터'],['키즈카페','키즈카페']] },
   { id:'kids',    label:'🚗 나들이',       sm:'🚗 나들이', icon:'kids', cat:'kids',
-    subs:[['1h','1시간 내'],['2h','1~2시간 내'],['3h','2~3시간'],['indoor','복합몰·실내']] },
+    subs:[['1h','1시간 내'],['2h','1~2시간 내'],['indoor','복합몰·실내']] },
   { id:'events',  label:'🎉 축제·공연',    sm:'🎉 축제·공연',   icon:'ev', cat:'events', subs:[] },
   { id:'deal',    label:'🎁 내주변할인',   sm:'🎁 내주변할인',  icon:'gift', cat:'deal',
     subs:[['live','🔥 이벤트 중'],['beauty','뷰티·생활'],
@@ -1958,16 +1958,16 @@ const GROUP_TITLE = {
   fit_public:'공공체육 · 수영', fit_gym:'헬스 · PT', fit_yoga:'요가 · 필라테스',
   fit_golf:'골프 · 스크린골프', fit_martial:'태권도 · 무예',
   park_play:'근린공원 · 놀이터', park_kids:'키즈카페 · 실내놀이터', mart_market:'전통시장 · 5일장',
-  '1h':'인천광역시청에서 차로 1시간 이내', '2h':'인천광역시청에서 차로 1시간 ~ 2시간', '3h':'인천광역시청에서 차로 2시간 ~ 3시간'
+  '1h':'인천광역시청에서 차로 1시간 이내', '2h':'인천광역시청에서 차로 1시간 ~ 2시간'
 };
 const BLOCKS = {
   all:['clinic','pharm','mart_big','mart_small','mart_market','mart_cvs','mart_life','fit_public','fit_gym','fit_yoga','fit_golf','fit_martial',
-       'park_play','park_kids','1h','2h','3h'],
+       'park_play','park_kids','1h','2h'],
   clinic:['clinic','pharm'],
   mart:['mart_big','mart_small','mart_market','mart_cvs','mart_life'],
   fitness:['fit_public','fit_gym','fit_yoga','fit_golf','fit_martial'],
   park:['park_play','park_kids'],
-  kids:['1h','2h','3h'],
+  kids:['1h','2h'],
   events:[],
   deal:[],
   bus:[]
@@ -1980,7 +1980,7 @@ const state = { tier:'clinic', sub:'all', evm:'all', evt:'all', q:'', pos:null, 
 /* 나들이 유형 칩 — 거리(state.sub)와 따로 두고 AND로 조합한다
    1h/2h/3h/indoor(state.sub) × museum·theme·water·nature·history·etc(state.kt) */
 const KID_BANDS = [['all','전체','전체'],['1h','🚗 1시간 내','1시간 내'],['2h','🚗 1~2시간','1~2시간'],
-  ['3h','🚗 2~3시간','2~3시간'],['indoor','🏠 실내','실내']];
+  ['indoor','🏠 실내','실내']];
 const KID_TYPES = [['all','전체 유형'],['nature','🌿 공원·자연·숲'],['museum','🏛️ 박물관·전시'],
   ['history','🏯 역사·전통'],['water','🌊 바다·계곡'],['theme','🎡 체험·동물'],['etc','📍 명소·기타']];
 const KID_BAND_MAP = {}, KID_TYPE_MAP = {};
@@ -2124,7 +2124,7 @@ function squash(s){ return norm(s).replace(/\s+/g,''); }
 
 function haystack(o){
   if (isKid(o)){
-    const band = o.band === '1h' ? '1시간 내 60분 이내' : (o.band === '3h' ? '2~3시간 3시간 내 180분' : '1~2시간 2시간 내 90분');
+    const band = o.band === '1h' ? '1시간 내 60분 이내' : ('1~2시간 2시간 내 90분');
     return norm([o.n, o.region, o.age, o.desc, o.fee, o.hours, o.tags, band, '아이나들이 나들이'].join(' '));
   }
   if (isPark(o)){

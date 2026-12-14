@@ -288,10 +288,6 @@
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
-    <loc>https://seosan-info.github.io/incheon/guide/dong/bukdo-myeon/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
     <loc>https://seosan-info.github.io/incheon/guide/dong/seoun-dong/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
@@ -305,6 +301,10 @@
   </url>
   <url>
     <loc>https://seosan-info.github.io/incheon/guide/dong/ilsin-dong/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://seosan-info.github.io/incheon/guide/dong/bukdo-myeon/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
@@ -452,15 +452,15 @@
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
-    <loc>https://seosan-info.github.io/incheon/guide/dong/nae-dong/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
     <loc>https://seosan-info.github.io/incheon/guide/dong/sangya-dong/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://seosan-info.github.io/incheon/guide/dong/yu-dong/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://seosan-info.github.io/incheon/guide/dong/nae-dong/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
@@ -541,54 +541,6 @@
   </url>
   <url>
     <loc>https://seosan-info.github.io/incheon/guide/dong/haya-dong/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/jemulpo/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/yeongjong/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/michuhol/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/yeonsu/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/namdong/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/bupyeong/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/gyeyang/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/seohae/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/geomdan/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/ganghwa/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/guide/gu/ongjin/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
 </urlset>
