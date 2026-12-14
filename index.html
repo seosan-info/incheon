@@ -1595,7 +1595,10 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     <div class="hero-card">
       <div class="hero-titlerow">
         <h1><span class="mark">인천 생활정보</span></h1>
-        <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
+        <div class="hero-acts">
+          <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
+          <button class="hero-share" id="heroShare" type="button" aria-label="공유하기" title="공유하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.35 10.75 15.65 6.45"/><path d="M8.35 13.25l7.3 4.3"/></svg></button>
+        </div>
       </div>
       <div class="hero-hubrow">
         <a class="hero-hub" href="https://seosan-info.github.io/" data-hub-back="https://seosan-info.github.io/" aria-label="통합생활정보 허브로 이동">
@@ -1609,6 +1612,17 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     </div>
   </div>
 </header>
+
+<div class="wrap xmasrow" id="xmasrow">
+  <a class="xmasbar" id="xmasbar" href="./special.html" aria-label="크리스마스·연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기">
+    <span class="xb-ico" aria-hidden="true">🎄</span>
+    <span class="xb-tx">
+      <b>크리스마스·연말연시, 아이랑 실내 나들이</b>
+      <i>연휴 문 여는 병원·약국까지 한 번에</i>
+    </span>
+    <span class="xb-go">보기 <span aria-hidden="true">→</span></span>
+  </a>
+</div>
 
 <div class="toolbar">
   <div class="wrap">
@@ -5911,6 +5925,59 @@ function passQuery(url){
   font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(31,107,82,.24)}
 .martcal .mc-btn:active{transform:translateY(1px)}
 .martcal .mc-btn[data-done]{background:#e8f2ec;color:#155141;box-shadow:none}
+
+/* ── 🎄 히어로 공유 아이콘 + 크리스마스·연말연시 띠배너 (2026-12-14) ───── */
+.hero-acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.hero-share{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;padding:0;
+  border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(255,255,255,.92);color:var(--ink,#16211c);
+  cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.16);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;
+  transition:background .15s,color .15s,border-color .15s}
+.hero-share svg{width:15px;height:15px;display:block}
+.hero-share:active{transform:translateY(1px)}
+@media(hover:hover){.hero-share:hover{background:#fff;border-color:#fff;color:var(--green-d,#155141)}}
+.hero-share:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:560px){.hero-share{width:26px;height:26px}.hero-share svg{width:14px;height:14px}}
+.shtoast{position:fixed;left:50%;bottom:24px;z-index:2147483000;max-width:calc(100vw - 32px);
+  padding:11px 16px;border-radius:13px;background:rgba(22,36,30,.95);color:#fff;font-size:12.8px;font-weight:750;
+  line-height:1.45;letter-spacing:-.02em;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.3);
+  opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .16s ease,transform .16s ease}
+.shtoast.on{opacity:1;transform:translate(-50%,0)}
+.shfall{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(10,22,16,.46)}
+.shfall[hidden]{display:none}
+.shfall-in{width:100%;max-width:460px;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 20px;
+  box-shadow:0 -8px 30px rgba(0,0,0,.24)}
+.shfall-in h3{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.03em}
+.shfall-in p{margin:0 0 10px;font-size:12.6px;color:var(--muted,#79847e);line-height:1.5}
+.shfall-in textarea{width:100%;min-height:132px;resize:vertical;border:1px solid var(--line,#e3e7e1);border-radius:10px;
+  padding:10px;font:inherit;font-size:13px;line-height:1.55;color:var(--ink,#16211c);background:#fafbf8}
+.shfall-in .row{display:flex;gap:8px;margin:10px 0 0}
+.shfall-in .row button{flex:1 1 0;min-height:42px;border-radius:10px;border:1px solid var(--line,#e3e7e1);background:#fff;
+  font:inherit;font-size:13.5px;font-weight:800;color:var(--ink2,#3d4a44);cursor:pointer}
+.shfall-in .row button.pri{background:var(--green,#1f6b52);border-color:var(--green,#1f6b52);color:#fff}
+@media(min-width:601px){.shfall{align-items:center}.shfall-in{border-radius:18px}}
+.xmasrow{margin:6px auto 0}
+.xmasbar{position:relative;display:flex;align-items:center;gap:10px;overflow:hidden;padding:9px 12px;border-radius:13px;
+  color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(96deg,#0f3d24 0%,#155141 48%,#a2223a 100%);
+  box-shadow:0 6px 16px rgba(16,52,34,.20)}
+.xmasbar::after{content:"";position:absolute;left:-30%;top:0;width:24%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.30),rgba(255,255,255,0));
+  transform:skewX(-18deg);animation:xbShine 6s ease-in-out infinite}
+@keyframes xbShine{0%,72%{left:-30%}86%,100%{left:130%}}
+.xmasbar .xb-ico{flex:0 0 auto;font-size:19px;line-height:1}
+.xmasbar .xb-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.xmasbar .xb-tx b{font-size:12.9px;font-weight:800;letter-spacing:-.03em;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xmasbar .xb-tx i{font-style:normal;font-size:11.3px;font-weight:600;opacity:.86;letter-spacing:-.02em;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xmasbar .xb-go{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;padding:4px 9px;border-radius:999px;
+  background:rgba(255,255,255,.92);color:#155141;font-size:11.3px;font-weight:800;letter-spacing:-.03em}
+.xmasbar:active{transform:translateY(1px)}
+@media(max-width:400px){.xmasbar{padding:8px 10px;gap:8px}.xmasbar .xb-tx b{font-size:12.1px}
+  .xmasbar .xb-tx i{font-size:10.8px}.xmasbar .xb-go{padding:3px 8px;font-size:10.8px}}
+
+#searchrow .sharebtn{display:none!important}
 </style>
 <script id="sharepilot-js" data-sharepilot="1">
 /* ── 공유 버튼 (2026-12-14) ──────────────────────────────────────────
@@ -5979,6 +6046,175 @@ function passQuery(url){
     }
     copyLink();
   });
+})();
+</script>
+
+<script id="xmasshare-js">
+/* ── 🎄 2026-12-14 — 히어로 공유 버튼 + 크리스마스·연말연시 띠배너 ─────────────
+   · 공유: 폰은 navigator.share(카톡·문자·밴드), PC는 요약 문구 복사 + 안내
+   · 요약: 병의원·약국 / 야간·휴일 진료 / 아이 나들이 / 이번 주말 축제·공연 / 이번 달 할인·이벤트
+   · 띠배너: 12/24·25·31·1/1 에만 보이고 다른 날은 DOM 에서 지운다 (?special=1 로 강제 확인) */
+(function(){
+  'use strict';
+  function kst(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() };
+  }
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function region(){
+    var el = document.querySelector('.hero-titlerow h1 .mark') || document.querySelector('.hero h1');
+    var t = el ? el.textContent : '';
+    t = String(t).replace(/\s*생활정보\s*$/, '').trim();
+    return t || document.title.replace(/\s*\|.*$/, '');
+  }
+  function domNum(tier){
+    var el = document.querySelector('#tabs .tab[data-tier="' + tier + '"] .num');
+    var v = el ? parseInt(String(el.textContent).replace(/[^0-9]/g, ''), 10) : 0;
+    return isNaN(v) ? 0 : v;
+  }
+  function counts(){
+    var out = { clinic: 0, night: 0, kids: 0, ev: 0, deal: 0 };
+    try{
+      if (typeof ALL !== 'undefined' && ALL && ALL.length){
+        for (var i = 0; i < ALL.length; i++){
+          var o = ALL[i], cat = String(o.cat || '');
+          if (cat !== 'clinic' && cat !== 'pharm') continue;   /* 야간·휴일은 병의원·약국만 센다 */
+          out.clinic++;
+          var hol = !!o.holiday, nt = false, bs = o.badges || [];
+          for (var j = 0; j < bs.length; j++){
+            var k = String((bs[j] || {}).k || '');
+            if (k === 'holiday') hol = true;
+            if (k === 'night') nt = true;
+          }
+          if (hol || nt) out.night++;
+        }
+      }
+      if (typeof KIDS !== 'undefined' && KIDS) out.kids = KIDS.length;
+      if (typeof EVENTS !== 'undefined' && EVENTS) out.ev = EVENTS.length;
+      if (typeof DEALS !== 'undefined' && DEALS) out.deal = DEALS.length;
+    }catch(e){}
+    if (!out.clinic) out.clinic = domNum('clinic');
+    if (!out.kids) out.kids = domNum('kids');
+    if (!out.ev) out.ev = domNum('events');
+    if (!out.deal) out.deal = domNum('deal');
+    return out;
+  }
+  function pageUrl(){
+    var m = document.querySelector('meta[property="og:url"]');
+    var u = m && m.content ? String(m.content) : '';
+    if (!u) u = location.origin + location.pathname;
+    return u.split('?')[0].split('#')[0];
+  }
+  function shareText(){
+    var t = kst(), c = counts(), r = region();
+    var lines = ['[' + r + ' 생활정보] ' + t.m + '월 ' + t.d + '일(' + WD[t.w] + ') 기준'];
+    if (c.clinic) lines.push('🏥 병의원·약국 ' + comma(c.clinic) + '곳');
+    if (c.night) lines.push('🌙 야간·휴일 진료 ' + comma(c.night) + '곳');
+    if (c.kids) lines.push('🚗 아이 나들이 ' + comma(c.kids) + '곳');
+    if (c.ev) lines.push('🎉 이번 주말 축제·공연 ' + comma(c.ev) + '건');
+    if (c.deal) lines.push('🎁 ' + t.m + '월 할인·이벤트 ' + comma(c.deal) + '건');
+    lines.push('👉 ' + pageUrl());
+    return lines.join('\n');
+  }
+  /* ── 토스트 ── */
+  var toastEl = null, toastTimer = null;
+  function toast(msg){
+    if (!toastEl){
+      toastEl = document.createElement('div');
+      toastEl.className = 'shtoast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2500);
+  }
+  /* ── 폴백 시트 ── */
+  var fall = null, ta = null;
+  function buildFall(){
+    fall = document.createElement('div');
+    fall.className = 'shfall';
+    fall.hidden = true;
+    fall.innerHTML = '<div class="shfall-in"><h3>공유 문구</h3>'
+      + '<p>아래 문구를 복사해 카톡·단톡방에 붙여넣으세요.</p>'
+      + '<textarea readonly></textarea>'
+      + '<div class="row"><button type="button" data-act="close">닫기</button>'
+      + '<button type="button" class="pri" data-act="copy">복사하기</button></div></div>';
+    document.body.appendChild(fall);
+    ta = fall.querySelector('textarea');
+    fall.addEventListener('click', function(e){
+      if (e.target === fall || (e.target.getAttribute && e.target.getAttribute('data-act') === 'close')){
+        fall.hidden = true; return;
+      }
+      if (e.target.getAttribute && e.target.getAttribute('data-act') === 'copy'){
+        if (legacyCopy(ta.value)){ fall.hidden = true; toast('복사했어요 — 카톡에 붙여넣기'); }
+      }
+    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fall) fall.hidden = true; });
+  }
+  function showFall(text){
+    if (!fall) buildFall();
+    ta.value = text;
+    fall.hidden = false;
+    try{ ta.focus(); ta.setSelectionRange(0, text.length); }catch(e){}
+  }
+  function legacyCopy(text){
+    try{
+      var t = document.createElement('textarea');
+      t.value = text;
+      t.setAttribute('readonly', '');
+      t.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(t);
+      t.select();
+      try{ t.setSelectionRange(0, text.length); }catch(e){}
+      var ok = document.execCommand('copy');
+      document.body.removeChild(t);
+      return ok;
+    }catch(e){ return false; }
+  }
+  function copyText(text){
+    var done = function(){ toast('공유 문구를 복사했어요 — 카톡에 붙여넣기'); };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      try{ navigator.clipboard.writeText(text).then(done, function(){ fallback(text); }); return; }catch(e){}
+    }
+    fallback(text);
+  }
+  function fallback(text){
+    if (legacyCopy(text)) doneToast();
+    else showFall(text);
+    function doneToast(){ toast('공유 문구를 복사했어요 — 카톡에 붙여넣기'); }
+  }
+  var btn = document.getElementById('heroShare');
+  if (btn) btn.addEventListener('click', function(){
+    var text = shareText();
+    if (navigator.share && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')){
+      try{
+        var p = navigator.share({ title: document.title, text: text });
+        if (p && p.then) p.then(function(){}, function(err){
+          if (err && err.name === 'AbortError') return;
+          copyText(text);
+        });
+        return;
+      }catch(e){}
+    }
+    copyText(text);
+  });
+
+  /* ── 크리스마스·연말연시 띠배너 ── */
+  var bar = document.getElementById('xmasbar');
+  if (bar){
+    var t = kst();
+    var on = /[?&]special=1\b/.test(location.search)
+      || (t.m === 12 && (t.d === 24 || t.d === 25 || t.d === 31))
+      || (t.m === 1 && t.d === 1);
+    if (!on){
+      var row = document.getElementById('xmasrow') || bar;
+      if (row.parentNode) row.parentNode.removeChild(row);
+    }
+  }
 })();
 </script>
 </body>
