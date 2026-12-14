@@ -4,6 +4,10 @@
     <loc>https://seosan-info.github.io/incheon/</loc>
   </url>
   <url>
+    <loc>https://seosan-info.github.io/incheon/special.html</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
     <loc>https://seosan-info.github.io/incheon/guide/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
@@ -541,10 +545,6 @@
   </url>
   <url>
     <loc>https://seosan-info.github.io/incheon/guide/dong/haya-dong/</loc>
-    <lastmod>2026-12-14</lastmod>
-  </url>
-  <url>
-    <loc>https://seosan-info.github.io/incheon/special.html</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
 </urlset>
