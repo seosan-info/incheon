@@ -208,6 +208,52 @@ def _extract_array(src: str, varname: str):
 
 
 
+def _load_data_main(repo: Path):
+    """data/data-main.js + data/data-main-{2,3,...}.js 샤드를 순서대로 합쳐 SITE_DATA 를 만든다.
+    2026-12-16 2MB 분할 — 큰 목록은 샤드 파일이
+    `window.SITE_DATA.<키> = window.SITE_DATA.<키>.concat([...])` 형식으로 이어 붙이므로,
+    여기서도 같은 순서로 이어 붙인다."""
+    def _arr(js: str):
+        i = js.index("concat(")
+        start = js.index("[", i)
+        depth, instr, esc_ = 0, False, False
+        for j in range(start, len(js)):
+            c = js[j]
+            if instr:
+                if esc_:
+                    esc_ = False
+                elif c == "\\":
+                    esc_ = True
+                elif c == '"':
+                    instr = False
+                continue
+            if c == '"':
+                instr = True
+            elif c == "[":
+                depth += 1
+            elif c == "]":
+                depth -= 1
+                if depth == 0:
+                    return json.loads(js[start:j + 1])
+        return None
+
+    ddir = repo / "data"
+    files = [ddir / "data-main.js"]
+    n = 2
+    while (ddir / ("data-main-%d.js" % n)).is_file():
+        files.append(ddir / ("data-main-%d.js" % n))
+        n += 1
+    data = _extract_object(files[0].read_text(encoding="utf-8"), "window.SITE_DATA")
+    for f in files[1:]:
+        js = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"window\.SITE_DATA\.([A-Za-z0-9_]+)\s*=\s*window\.SITE_DATA\.\1\.concat\(", js):
+            key = m.group(1)
+            part = _arr(js[m.start():])
+            if isinstance(part, list):
+                data[key] = (data.get(key) or []) + part
+    return data
+
+
 def _load_external(repo: Path) -> dict:
     """index.html 인라인 DATA 가 외부 파일로 빠진 사이트(2026-12-14 경량화) 대응."""
     def rd(name):
@@ -222,6 +268,12 @@ def _load_external(repo: Path) -> dict:
     for rel in ("data/site.js", "data/data-main.js"):
         p = repo / rel
         if p.is_file():
+            if rel.endswith("data-main.js"):
+                try:
+                    return _load_data_main(repo)
+                except Exception:
+                    pass
+                continue
             js = p.read_text(encoding="utf-8")
             name = "SITE_DATA"
             try:
@@ -1907,6 +1959,182 @@ def build_bus_page(site: Site, tabs: list):
     return path, title, desc, h1, lead, "\n".join(body), ld
 
 
+# ────────────────────────────────────────────────────────── 쪽 나누기 (2026-12-14)
+# Googlebot 은 URL 하나에서 HTML 2MB까지만 읽는다(권장 1MB 이하).
+# 그래서 한 장이 PAGE_BYTES_LIMIT 을 넘는 가이드 목록은 guide/x/ → guide/x/2/ … 로 나눈다.
+PAGE_BYTES_LIMIT = 950_000
+
+
+def _byte_len(s: str) -> int:
+    return len(s.encode("utf-8"))
+
+
+def _top_level_spans(s: str, tag: str) -> list:
+    """s 안에서 tag 가 깊이 0→0 으로 닫히는 구간 [(start, end)] — 중첩 목록을 구분한다."""
+    spans = []
+    depth = 0
+    start = None
+    for m in re.finditer(r"<(/?)(%s)\b[^>]*>" % tag, s):
+        if m.group(1) == "":
+            if depth == 0:
+                start = m.start()
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0 and start is not None:
+                spans.append((start, m.end()))
+                start = None
+    return spans
+
+
+_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+              "param", "source", "track", "wbr"}
+
+
+def _split_blocks(main: str) -> list:
+    """main HTML 을 '태그가 닫혀 짝이 맞는 지점'에서만 블록으로 나눈다.
+
+    예전에는 가장 바깥 </ul> 에서만 끊었는데, 할인 카드처럼 <div> 로 묶인 목록에서
+    카드 중간이 잘려 <div> 짝이 깨졌다(인천 /guide/deal/, 2026-12-16).
+    지금은 열린 태그 깊이가 0 으로 돌아온 지점만 자르므로 어떤 구조에서도 짝이 맞는다."""
+    cuts = []
+    stack = []
+    for m in re.finditer(r"<(/?)([A-Za-z][A-Za-z0-9]*)\b[^>]*?(/?)>", main):
+        closing, name, selfclose = m.group(1), m.group(2).lower(), m.group(3)
+        if name in _VOID_TAGS or selfclose:
+            continue
+        if closing == "":
+            stack.append(name)
+        else:
+            if stack and stack[-1] == name:
+                stack.pop()
+            elif name in stack:
+                while stack and stack[-1] != name:
+                    stack.pop()
+                if stack:
+                    stack.pop()
+        if not stack:
+            cuts.append(m.end())
+    out, prev = [], 0
+    for c in cuts:
+        if c > prev:
+            out.append(main[prev:c])
+            prev = c
+    if prev < len(main):
+        out.append(main[prev:])
+    out = [x for x in out if x.strip()]
+    if out:
+        return out
+    return [main] if main else []
+
+
+def _continued_head(head: str) -> str:
+    """이어지는 쪽의 머리말 — 마지막 h2/h3 제목에 '(이어서)'를 붙인다."""
+    last = None
+    for m in re.finditer(r"<h([23])>(.*?)</h\1>", head, re.S):
+        last = m
+    if not last:
+        return ""
+    tag = last.group(1)
+    inner = re.sub(r'<span class="n">.*?</span>', "", last.group(2), flags=re.S).strip()
+    return f'<h{tag}>{inner} <span class="n">(이어서)</span></h{tag}>'
+
+
+def _split_ul(block: str, budget: int) -> list:
+    """바깥 <ul> 목록 하나가 budget 을 넘으면 <li> 단위로 나눠 각각 <ul> 로 감싼다."""
+    if _byte_len(block) <= budget:
+        return [block]
+    spans = _top_level_spans(block, "ul")
+    if len(spans) != 1:
+        return [block]
+    s, e = spans[0]
+    m = re.match(r"<ul\b[^>]*>", block[s:])
+    if not m:
+        return [block]
+    head = block[:s]
+    open_tag = m.group(0)
+    inner = block[s + m.end(): e]
+    if "</ul>" in inner:
+        inner = inner[: inner.rfind("</ul>")]
+    lis = _top_level_spans(inner, "li")
+    if len(lis) < 2:
+        return [block]
+    items = [inner[a:b] for a, b in lis]
+    out, cur, size = [], [], 0
+    fixed = _byte_len(head + open_tag + "</ul>")
+    for it in items:
+        b = _byte_len(it)
+        if cur and fixed + size + b > budget:
+            out.append(head + open_tag + "".join(cur) + "</ul>")
+            cur, size = [], 0
+            head = _continued_head(head)
+            fixed = _byte_len(head + open_tag + "</ul>")
+        cur.append(it)
+        size += b
+    if cur:
+        out.append(head + open_tag + "".join(cur) + "</ul>")
+    return out
+
+
+def _pager(cur: int, n: int) -> str:
+    """쪽 이동 줄 — 1쪽은 ./, k쪽은 ../k/ 로 간다."""
+    rel = "" if cur == 1 else "../"
+    parts = []
+    if cur > 1:
+        parts.append(f'<a href="{rel}">← 이전</a>')
+    for j in range(1, n + 1):
+        if j == cur:
+            parts.append(f"<b>{j}</b>")
+        else:
+            parts.append(f'<a href="{rel}{"" if j == 1 else str(j) + "/"}">{j}</a>')
+    if cur < n:
+        parts.append(f'<a href="{rel}{cur + 1}/">다음 →</a>')
+    return '<p class="stamp pager">' + f"전체 {n}쪽 · " + " · ".join(parts) + "</p>"
+
+
+def paginate_page(site, path, title, desc, h1, lead, main, ld,
+                  nav_items=(), foot_items=(), back="../../"):
+    """한 페이지가 PAGE_BYTES_LIMIT 을 넘으면 guide/x/ → guide/x/2/ … 로 나눈다."""
+    full = render_page(site, path, title, desc, h1, lead, main, ld,
+                       nav_items=nav_items, foot_items=foot_items, back=back)
+    if _byte_len(full) <= PAGE_BYTES_LIMIT or path == "guide/":
+        return [(path, title, desc, h1, lead, main, ld)]
+    overhead = _byte_len(render_page(site, path, title, desc, h1, lead, "", ld,
+                                     nav_items=nav_items, foot_items=foot_items, back=back))
+    budget = PAGE_BYTES_LIMIT - overhead - 4000      # 쪽 이동 줄·여유
+    if budget < 20_000:
+        return [(path, title, desc, h1, lead, main, ld)]
+    pieces = []
+    for blk in _split_blocks(main):
+        pieces.extend(_split_ul(blk, budget))
+    chunks, curb, size = [], [], 0
+    for pc in pieces:
+        b = _byte_len(pc)
+        if curb and size + b > budget:
+            chunks.append("".join(curb))
+            curb, size = [], 0
+        curb.append(pc)
+        size += b
+    if curb:
+        chunks.append("".join(curb))
+    n = len(chunks)
+    if n < 2:
+        return [(path, title, desc, h1, lead, main, ld)]
+    out = []
+    for i, chunk in enumerate(chunks, 1):
+        ppath = path if i == 1 else f"{path}{i}/"
+        ptitle = title if i == 1 else f"{title} ({i}/{n}쪽)"
+        ph1 = h1 if i == 1 else f"{h1} — {i}/{n}쪽"
+        pdesc = desc if i == 1 else f"{desc} ({i}/{n}쪽)"
+        plead = lead if i == 1 else f"{lead} 전체 {n}쪽 중 {i}쪽입니다."
+        pager = _pager(i, n)
+        if i > 1:
+            # 하위 쪽은 한 단계 깊다 — 본문 안의 ../dong/ 같은 상대 링크를 한 단계 올린다
+            chunk = chunk.replace('href="../', 'href="../../')
+        out.append((ppath, ptitle, pdesc, ph1, plead, pager + chunk + pager, ld))
+    return out
+
+
 # ────────────────────────────────────────────────────────── 저장·sitemap
 def write_page(repo: Path, path: str, html_text: str, dry=False):
     d = repo / path
@@ -2189,22 +2417,37 @@ def main():
         foot_items.append((f"🏘️ 동·읍·면별 {len(site.dongs)}곳", site.base + "guide/dong/"))
     paths = []
     for path, title, desc, h1, lead, main, ld in built:
-        depth = len([x for x in path.split("/") if x])
-        back = "../" * depth
-        up = "../" * (depth - 1)
-        nav_items = []
-        if path != "guide/":
-            nav_items.append(("📋 가이드 전체", up))
-            nav_items += [(site.tab_title(k), f"{up}{k}/") for k in tabs]
-            if site.dongs:
-                nav_items.append(("🏘️ 동·읍·면별", f"{up}dong/"))
-        html_text = render_page(site, path, title, desc, h1, lead, main, ld,
-                                nav_items=nav_items, foot_items=foot_items, back=back)
-        write_page(repo, path, html_text, dry=args.dry_run)
-        paths.append(path)
-        show = path if not path.startswith("guide/dong/") or path == "guide/dong/" else None
-        print(f"[write] {path:<16} {title}" if show else f"[write] {path:<16} (동·읍·면)")
+        # 2MB 를 넘는 목록은 guide/x/ → guide/x/2/ … 로 나눈다(2026-12-16)
+        for ppath, ptitle, pdesc, ph1, plead, pmain, pld in paginate_page(
+                site, path, title, desc, h1, lead, main, ld):
+            depth = len([x for x in ppath.split("/") if x])
+            back = "../" * depth
+            up = "../" * (depth - 1)
+            nav_items = []
+            if ppath != "guide/":
+                nav_items.append(("📋 가이드 전체", up))
+                nav_items += [(site.tab_title(k), f"{up}{k}/") for k in tabs]
+                if site.dongs:
+                    nav_items.append(("🏘️ 동·읍·면별", f"{up}dong/"))
+            html_text = render_page(site, ppath, ptitle, pdesc, ph1, plead, pmain, pld,
+                                    nav_items=nav_items, foot_items=foot_items, back=back)
+            write_page(repo, ppath, html_text, dry=args.dry_run)
+            paths.append(ppath)
+            show = ppath if not ppath.startswith("guide/dong/") or ppath == "guide/dong/" else None
+            print(f"[write] {ppath:<16} {ptitle}" if show else f"[write] {ppath:<16} (동·읍·면)")
     update_sitemap(repo, site.base, paths, site.updated, dry=args.dry_run)
+    # 쪽 수가 줄었을 때 남는 guide/x/N/ 정리
+    if not args.dry_run:
+        written = set(paths)
+        for key in ("hospital", "mart", "sports", "kids", "trip", "event", "deal", "bus"):
+            d = repo / "guide" / key
+            if not d.is_dir():
+                continue
+            for sub in d.iterdir():
+                if sub.is_dir() and sub.name.isdigit() and f"guide/{key}/{sub.name}/" not in written:
+                    for f in sub.iterdir():
+                        f.unlink()
+                    sub.rmdir()
     # 더 이상 만들지 않는 동·읍·면 페이지 정리(수록이 줄어 기준에 못 미치게 된 경우)
     dong_dir = repo / "guide" / "dong"
     if dong_dir.is_dir() and not args.dry_run:
