@@ -2740,7 +2740,12 @@ const routeKey = no => String(no || '').replace(/\*/g, '').trim();
 /* 노선명(동인천행·영흥도 등) 뒤에는 '번'을 붙이지 않는다 — 번호로 끝날 때만 붙인다 */
 const routeSuffix = no => /[0-9A-Za-z]$/.test(String(no || '')) ? '번' : '';
 /* 네이버지도 버스: 인천 시내버스 실시간 위치(노선별 도착·차량 위치) */
-const naverBusUrl = no => 'https://map.naver.com/p/search/' + encodeURIComponent('인천 ' + no + routeSuffix(no) + ' 버스');
+const naverBusUrl = no => {
+  const q = encodeURIComponent('인천 ' + no + routeSuffix(no) + ' 버스');
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    ? 'https://m.map.naver.com/bus/search?query=' + q
+    : 'https://map.naver.com/p/search/' + q;
+};
 function liveBtn(no, cls){
   const k = routeKey(no);
   if (!k) return '';
