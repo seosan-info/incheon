@@ -1635,6 +1635,15 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 </script>
 <!-- NAVER Cloud Platform Maps API v3 (Dynamic Map · ncpKeyId) -->
 <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=rsoqu5pd31"></script>
+<style>
+/* 구별 상세 생활정보 사이트 링크 — 2026-12-21 인천 5개 구 개통 연결 */
+.gularow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px auto 10px}
+.gularow .gu-t{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em;margin-right:2px}
+.gularow a{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);text-decoration:none;font-size:12.8px;font-weight:750;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;box-shadow:0 1px 1px rgba(22,33,28,.03);transition:background .16s,border-color .16s,color .16s}
+.gularow a b{color:var(--green);font-weight:800}
+.gularow a i{font-style:normal;color:var(--muted);font-size:11.5px;font-weight:700}
+@media(hover:hover){.gularow a:hover{background:var(--green-s);border-color:var(--green-l);color:var(--green-d)}}
+</style>
 </head>
 <body>
 
@@ -1712,6 +1721,15 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     <div class="tabs" id="tabs" role="tablist" aria-label="큰 분류"></div>
     
   </div>
+</div>
+
+<div class="wrap gularow" id="gularow" role="navigation" aria-label="인천 구별 상세 생활정보 사이트">
+  <span class="gu-t">구별 상세 사이트</span>
+  <a href="https://seosan-info.github.io/incheon-junggu/"><b>인천 중구</b><i aria-hidden="true">→</i></a>
+  <a href="https://seosan-info.github.io/incheon-donggu/"><b>인천 동구</b><i aria-hidden="true">→</i></a>
+  <a href="https://seosan-info.github.io/incheon-michuhol/"><b>인천 미추홀구</b><i aria-hidden="true">→</i></a>
+  <a href="https://seosan-info.github.io/incheon-namdong/"><b>인천 남동구</b><i aria-hidden="true">→</i></a>
+  <a href="https://seosan-info.github.io/incheon-yeonsu/"><b>인천 연수구</b><i aria-hidden="true">→</i></a>
 </div>
 
 <main class="wrap">
