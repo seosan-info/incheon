@@ -3914,7 +3914,7 @@ function nsStops(){
     if (parts[1].length < 1000) { done = true; return parts; }
     return nsMore(3, []).then(rest => parts.concat(rest));
   }).then(parts => {
-    const v = parts[0].concat(parts[1]).map(s => ({
+    const v = [].concat.apply([], parts).map(s => ({
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
